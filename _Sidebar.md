@@ -3,4 +3,4 @@
 * [Home](./Home)
 
 ## Sections
-* [JSON VisLab ViewModel Specification](./JSON-VisLab-ViewModel.md)
+* [JSON VisLab ViewModel Specification](https://github.com/theWebalyst/visualisation-lab/wiki/JSON-ViewModel-Specification)
