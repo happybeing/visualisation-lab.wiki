@@ -125,7 +125,7 @@ specification, but referenced as an example of code which implements the model
 as a JavaScript class.
 ___
 ### ViewModel: vm-tabular-json
-```json
+```
 viewModel.values: [
   { [v1, v2, v3 ...]  },	// Row 1, normally the column headings (see 'header' property)
   { [v1, v2, v3 ...]  },	// Row 2
@@ -141,7 +141,7 @@ VisLab code example: class VMTable
 
 ___
 ### ViewModel: **raw-graph-rdfdataset**
-```json
+```
 viewModel.data: Object	// RDF/JS Dataset
 ```
 VisLab code example: class VMGraph
@@ -152,11 +152,11 @@ VisLab code example: class VMGraph
 
 ___
 ### ViewModel: **vm-graph-json**
-```json
+```
 	viewModel.values: { nodes: [], links: [] }
 ```
 Where:	
-```json
+```
 	node { id, ...properties }		// Optional properties can affect visualisation, such as 'label'
 	link { source, target, ...properties }	// source = source node id, target = target node id
 ```
@@ -169,12 +169,12 @@ VisLab code example: class VMGraph
 
 ___
 ### ViewModel: vm-tree-json
-```json
+```
 	viewModel.values: []
 	viewModel.quantityField	// [optional] the name of the field on a node which contains a numeric quantity
 ```
 where values is an array of node objects:
-```json
+```
 {
 	index: Number, 	// Index of this node
 	parent: Number, // Index of parent node. The root node uses its own index as parent
@@ -194,7 +194,7 @@ For Vega, a tree will be generated from the above 'raw' values as follows. It ma
 be useful for other View implementations to follow this convention, but there's
 no need to do this unless you want to maintain compatibity with VisLab (e.g. by
 making use of one of the components that will be published as VisLab is developed).
-```json
+```
 values: [{
   index: Number, 
   parent: Number,
@@ -207,7 +207,7 @@ values: [{
 
 ___
 ### ViewModel: vm-series-json
-```json
+```
 	viewModel.values: []  // TODO
 ```
 
@@ -222,7 +222,7 @@ ___
 ### ViewModel: vm-timeline-json
 TODO is this needed?
 
-```json
+```
 	viewModel.values: []  // TODO
 ```
 
