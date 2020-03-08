@@ -68,18 +68,19 @@ The Vega/Vega-Lite schemas don't tie down the 'values' object to a specific
 structure - if they did all that is needed would be to document them. Instead
 the schemas are designed to make it easy to get data from standard sources into
 manageable JSON format that can then be processed using Vega transforms and other
-features to cope with variations and fine tune the visual represetnation. 
+features to cope with variations and fine tune the visual representation. 
 
-The structures here provide a rigorous definition for the data prior to 
+The model types below define the structure of data that is ready for 
 visualisation, which makes it possible to just insert them into one of a
 library of ready made schemas, rather than rolling your own. For some this
-will work best, for other it may be better to roll your own schema to save
-getting the data into one of these models first - although in most cases that
-is likely to be straighforward and may be worth doing anyway, just so everyone
-working with the code knows what the data should look like.
+will work best, for others it may be better to create your own schema to save
+getting the data into one of these models first. In most cases that
+is likely to be straightforward and may be worth doing anyway, just 
+so everyone working with the code knows what the data should look like.
 
 ## Feedback
 Feedback is very welcome so if you have comments or suggestions please use this [issue](https://github.com/theWebalyst/visualisation-lab/issues/2)
+and if you make use of these structures it would be greate to hear from you.
 
 ## Use within VisLab
 Visualisation Lab makes use of these standards and so provides a set of examples (in Svelte) of 
