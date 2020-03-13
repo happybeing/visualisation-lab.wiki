@@ -32,6 +32,7 @@ structures described here don't go into that, you will see how they can be
 applied to support interactivity within VisLab itself.
 
 ## Background
+
 When trying to decide on suitable data structures for use in VisLab I 
 couldn't find an official standard or any comprehensive documentation of
 the structures used or recommended in various visualisation libraries. 
@@ -47,11 +48,11 @@ models described below and feed it to one of these libraries to create any one
 of a large number of visualisations.
 
 For example, if you want to use something supported by Vega-Lite you'll be able
-to plug a VisualModel described here directly into a Vega-Lite schema by assigning
-it to the 'values' property of the schema. On the other hand it is easy to use
-these same models with any other library, or your own visualisation components. 
-VisLab uses a combination of custom visualisations including some built with D3, 
-as well as some provided by Vega and Vega-Lite using the Vega-Lite runtime.
+to plug a VisualModel described here directly into a Vega-Lite schema just by merging
+the two. On the other hand it is easy to use these same models with any other library, 
+or your own visualisation components. VisLab uses a combination of custom 
+visualisations including some built with D3, as well as some provided by Vega and 
+Vega-Lite using the Vega-Lite runtime.
 
 ### Relationship to Vega and Vega-Lite
 
@@ -60,23 +61,52 @@ I warn you, it might just be too easy not to do so!
 
 If you know Vega or Vega-Lite, you will appreciate how easy it is to combine
 these models with a Vega/Vega-Lite schema to create one of many different
-styles of visualisation. The 'values' object (typically an array) in those
-schemas holds the data to be visualised in a fairly raw form, for example after 
-loading from a source such as a CSV file.
+styles of visualisation. Essentially the JSON ViewModel is a Vega schema
+with everything but the data to be modelled stripped out, at the same time
+as tying the data part down so anyone can work with the same structure.
 
-The Vega/Vega-Lite schemas don't tie down the 'values' object to a specific
-structure - if they did all that is needed would be to document them. Instead
-the schemas are designed to make it easy to get data from standard sources into
-manageable JSON format that can then be processed using Vega transforms and other
-features to cope with variations and fine tune the visual representation. 
+For those not familar with Vega/Vega-Lite, a Vega schema is a JSON object
+with properties to identify a data source, transform it, select a visualisation
+and control how the data is presented. The data itself will be present in the 'values' 
+property of the schema, typically an array of values or object without a strictly 
+defined structure:
 
-The model types below define the structure of data that is ready for 
-visualisation, which makes it possible to just insert them into one of a
-library of ready made schemas, rather than rolling your own. For some this
-will work best, for others it may be better to create your own schema to save
-getting the data into one of these models first. In most cases that
-is likely to be straightforward and may be worth doing anyway, just 
-so everyone working with the code knows what the data should look like.
+```js
+let schema = {
+  values: []
+  // Other schema properties...
+}
+```
+The 'values' property holds the data to be visualised in a fairly raw form, for 
+example after loading from a source such as a CSV file. Other properties are
+used to transform this for a particular visualisation.
+
+In the JSON ViewModel, the model takes the place of the schema object:
+```js
+let jsonModel = {
+  values: []
+  // Other schema properties...
+}
+```
+You can include other properties in the model, and as noted it is very easy to
+take a JSON model and convert it or merge it into a Vega style schema.
+
+The difference between them, is that the JSON model specifies the structure 
+for the 'values' property for different data according to the presentation
+(table, tree, graph etc.). Whereas only loose guidance is provided by Vega
+with the ability to handle differences implemented using transforms and other
+features of schema.
+
+The model types below define structures of data that make it easy to
+generate a visualisation using Vega or another library which caters for
+these particular structures. In the case of Vega, this is trivial, but
+the JSON ViewModel is useful as a general standard and already in use
+with D3 alongside both Vega and Vega-Lite.
+
+You can follow the JSON ViewModel and still 'roll your own' fancy schema,
+but the model gives you a quick start, and may well be adequate. Either way,
+it makes it quick and easy to get a visualisation, which can be useful
+even if the intention is to create something customised in the end.
 
 ## Feedback
 Feedback is very welcome so if you have comments or suggestions please use this [issue](https://github.com/theWebalyst/visualisation-lab/issues/2)
@@ -126,13 +156,15 @@ specification, but referenced as an example of code which implements the model
 as a JavaScript class.
 ___
 ### ViewModel: vm-tabular-json
-```
-viewModel.values: [
-  { [v1, v2, v3 ...]  },	// Row 1, normally the column headings (see 'header' property)
-  { [v1, v2, v3 ...]  },	// Row 2
-  { [v1, v2, v3 ...]  },	// Row 3
-]
-viewModel.header: [h1, h2, h3 ...]	// Only present if row 1 does NOT contain column headings
+```js
+{ 
+  values: [
+    [v1, v2, v3 ...],	// Row 1, normally the column headings (see 'header' property)
+    [v1, v2, v3 ...],	// Row 2
+    [v1, v2, v3 ...],	// Row 3
+  ]
+  header: [h1, h2, h3 ...],	// Only present if row 1 does NOT contain column headings
+}
 ```
 VisLab code example: class VMTable
 
@@ -142,8 +174,10 @@ VisLab code example: class VMTable
 
 ___
 ### ViewModel: **raw-graph-rdfdataset**
-```
-viewModel.data: Object	// RDF/JS Dataset
+```js
+{
+	values: Object	// RDF/JS Dataset
+}
 ```
 VisLab code example: class VMGraph
 
@@ -153,33 +187,47 @@ VisLab code example: class VMGraph
 
 ___
 ### ViewModel: **vm-graph-json**
-```
-	viewModel.values: { nodes: [], links: [] }
+```js
+{
+	values: { nodes: [], links: [] }
+}
 ```
 Where:	
+```js
+	a node is { id, ...properties }	// Optional properties can affect visualisation, such as 'label'
+	a link is { source, target, ...properties }	// source = source node id, target = target node id
 ```
-	node { id, ...properties }		// Optional properties can affect visualisation, such as 'label'
-	link { source, target, ...properties }	// source = source node id, target = target node id
+Optional node properties:
+```js
+  {
+    group:  // An identifier which indicates membership of a group or category
+  }
+```
+Optional link properties:
+```js
+{
+  strength: Number, // A positive value suggesting the weight or significance of a link
+}
 ```
 VisLab code example: class VMGraph
 
 **Examples:**
 
 * TODO
-
-
 ___
 ### ViewModel: vm-tree-json
+```js
+{
+	values: [],
+	quantityField: String,	// [optional] the name of the field on a node which contains a numeric quantity
+}
 ```
-	viewModel.values: []
-	viewModel.quantityField	// [optional] the name of the field on a node which contains a numeric quantity
-```
-where values is an array of node objects:
-```
+where `values` is an array of node objects:
+```js
 {
 	index: Number, 	// Index of this node
 	parent: Number, // Index of parent node. The root node uses its own index as parent
-	<quantity>: Number,	// [optional] a numeric quantity associated with the node (see vievModel.quantityField)
+	<quantity>: Number,	// [optional] a numeric quantity associated with the node (see ViewModel.quantityField)
 }
 ```
 ☐ how does this compare to D3 tree (e.g.d3-hierarchy)?
@@ -195,7 +243,7 @@ For Vega, a tree will be generated from the above 'raw' values as follows. It ma
 be useful for other View implementations to follow this convention, but there's
 no need to do this unless you want to maintain compatibity with VisLab (e.g. by
 making use of one of the components that will be published as VisLab is developed).
-```
+```js
 values: [{
   index: Number, 
   parent: Number,
@@ -208,8 +256,10 @@ values: [{
 
 ___
 ### ViewModel: vm-series-json
-```
-	viewModel.values: []  // TODO
+```js
+{
+  values: []  // TODO
+}
 ```
 
 Where:	
@@ -223,8 +273,10 @@ ___
 ### ViewModel: vm-timeline-json
 TODO is this needed?
 
-```
-	viewModel.values: []  // TODO
+```js
+{
+  values: []  // TODO
+}
 ```
 
 Where:	
