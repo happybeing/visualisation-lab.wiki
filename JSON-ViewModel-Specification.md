@@ -4,25 +4,27 @@ Here you will find the set of data structures used by Visualisation Lab
 (VisLab) to simplify the creation of visualisations whether using existing 
 libraries, components or custom code. 
 
-Discovering what form to get data into for visualisation is work, so I'm sharing 
-to help others avoid re-inventing this wheel, save people time documenting what
-they use, and improve interoperability and code maintenance.
+Discovering what form to get data into for visualisation involves significant work. 
+The aim of JSON ViewModel is to reduce this by helping you to avoid re-inventing 
+this wheel, to save time documenting what you use, and improve interoperability 
+and code maintenance.
 
 Adopting these data structures will simplify the process of constructing a 
 visualisation using common JavaScript visualisation libraries such as Vega, Vega-Lite 
-and D3 or your own custom visualisation component. It should also improve interoperability
+and D3, or your own custom visualisation component. It should also improve interoperability
 between systems and libraries, as well as saving time on documentation.
 
-To summarise the benefits of using the VisLab JSON model:
-- no need to invent your own structure, find the appropriate model and adopt that
+To summarise the benefits of using the VisLab JSON ViewModel:
+- no need to invent your own structure (choose the appropriate ViewModel instead)
 - visualise by following an example for your favourite library (examples wanted!)
-- no data structures to document
+- no data structures to document as you can refer to or copy this document
 - easy code re-use and maintenance
 
 Consider this a potential de-facto standard for visualisation of data using 
 JavaScript, or by all means go your own way! But if you use these structures
 you should be able to get your data into one of a large range of visualisations
-with minimum time and effort.
+with minimum time and effort. This could be useful even if in the long run you
+develop your own JSON representations.
 
 ## Interactivity
 
@@ -65,54 +67,45 @@ styles of visualisation. Essentially the JSON ViewModel is a Vega schema
 with everything but the data to be modelled stripped out, at the same time
 as tying the data part down so anyone can work with the same structure.
 
-For those not familar with Vega/Vega-Lite, a Vega schema is a JSON object
+For those not familiar with Vega/Vega-Lite, a Vega schema is a JSON object
 with properties to identify a data source, transform it, select a visualisation
-and control how the data is presented. The data itself will be present in the 'values' 
-property of the schema, typically an array of values or object without a strictly 
-defined structure:
+and control how the data is presented. The data to be visualised will be present in the 'values' 
+property of a schema dataset.
 
+The relevant part of the Vega schema looks like this: 
 ```js
 let schema = {
-  values: []
-  // Other schema properties...
+  data: [{
+    name: "Dataset Name",
+    values: Object,
+    // Optional Vega dataset properties
+  }]
+  // Other Vega schema properties...
 }
 ```
-The 'values' property holds the data to be visualised in a fairly raw form, for 
-example after loading from a source such as a CSV file. Other properties are
-used to transform this for a particular visualisation.
+The 'data' array of a schema can hold more than one dataset, each of which can be
+referenced by other parts of the schema via the dataset 'name'. There are many
+other properties that make up a Vega schema, but these are not shown above for 
+clarity. The only part of the schema that ViewModel represents is the object which
+is shown above with a 'values' property (more on this below).
 
-In the JSON ViewModel, the model takes the place of the schema object:
-```js
-let jsonModel = {
-  values: []
-  // Other schema properties...
-}
-```
-You can include other properties in the model, and as noted it is very easy to
-take a JSON model and convert it or merge it into a Vega style schema.
+One or more datasets must be present in the 'data' property of a Vega schema.
+As you can see above, the 'data' property is an array of objects, each of which
+must constrain a 'values' property. The 'values' property might be an array or an 
+object. 
 
-The difference between them, is that the JSON model specifies the structure 
-for the 'values' property for different data according to the presentation
-(table, tree, graph etc.). Whereas only loose guidance is provided by Vega
-with the ability to handle differences implemented using transforms and other
-features of schema.
+The point though is that with Vega, there is no defined structure for 
+the 'values'. That makes it easy to load data from different sources and
+then configure the schema to transform it ready for visualisation. Whereas a 
+JSON ViewModel gives you the option of adopting a particular structure 
+that can be used with any schema also designed to accommodate it. That avoids
+the need to write or customise a new schema at the cost of getting the data into
+the chosen ViewModel format. Both approaches are useful, so you can see the JSON
+ViewModel as giving you an extra set of off the shelf visualisations (which can
+later be customised), alongside a that of creating a new Vega/Vega-Lite schema
+for a new input data structure.
 
-The model types below define structures of data that make it easy to
-generate a visualisation using Vega or another library which caters for
-these particular structures. In the case of Vega, this is trivial, but
-the JSON ViewModel is useful as a general standard and already in use
-with D3 alongside both Vega and Vega-Lite.
-
-You can follow the JSON ViewModel and still 'roll your own' fancy schema,
-but the model gives you a quick start, and may well be adequate. Either way,
-it makes it quick and easy to get a visualisation, which can be useful
-even if the intention is to create something customised in the end.
-
-## Feedback
-Feedback is very welcome so if you have comments or suggestions please use this [issue](https://github.com/theWebalyst/visualisation-lab/issues/2)
-and if you make use of these structures it would be greate to hear from you.
-
-## Use within VisLab
+### Use within VisLab
 Visualisation Lab makes use of these standards and so provides a set of examples (in Svelte) of 
 how they can help build a set of components for that allow for transformation, filtering, 
 selection of data for visualisation with an interactive user interface. If you don't know Svelte,
@@ -128,7 +121,7 @@ The latest deployed demo of VisLab is live
 at [vlab.happybeing.com](https://vlab.happybeing.com).
 
 ----------------------
-## JSON ViewModel Definitions
+## JSON ViewModel
 
 The JSON structures defined below are in many cases based on those suggested for 
 the 'values' object of the Vega/Vega-Lite schemas, taken from the official 
@@ -137,6 +130,42 @@ generate one of the many Vega/Vega-Lite visualisations, which  can later be
 customised through your Vega/Vega-Lite schema or replaced by a completely
 new visualisation (e.g. using custom rendering or a library such as D3).
 
+### ViewModel Structure
+
+A ViewModel has the following form, where the structure of the 'values' object 
+defined according the one of the JSON ViewModel structures ([below](#json-viewmodel-structures)):
+```js
+let jsonModel = {
+  values: Object
+  // Optional ViewModel properties...
+}
+```
+The 'values' property holds the data to be visualised in a fairly raw form, for 
+example after loading from a source such as a CSV file. 
+
+### Using A ViewModel Object
+
+The ViewModel structures defined below have been kept simple to make it easy to
+generate a visualisation using any library (or Vega schema) which caters for these 
+particular structures, or for you to write your own custom visualisation components.
+
+In the case of Vega, you can draw on a library of schemas designed for use with
+each ViewModel and merge your jsonModel object into it.
+
+> **Vega/Vega-Lite:** some ViewModels could have additional properties alongside 'values', in which case
+when using a Vega schema it will be up to you to merge these into the relevant dataset
+object.
+
+Even if you follow the JSON ViewModel structures, you can still 'roll your own' fancy 
+schema, and the model gives you a quick start. Either way, it makes it quick and 
+easy to get a visualisation, which can be useful even if the intention is to create 
+something customised in the end.
+
+### Feedback
+Feedback is very welcome so if you have comments or suggestions please use this [issue](https://github.com/theWebalyst/visualisation-lab/issues/2)
+and if you make use of these structures it would be greate to hear from you.
+
+## JSON ViewModel Structures
 JSON ViewModel types so far include:
 - **vm-tabular-json** for tables (e.g. from a spreadsheet in CSV format)
 - **vm-graph-json** for graphs (nodes and links)
